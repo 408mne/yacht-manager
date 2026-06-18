@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyYacht Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#1A3A6E;--mid:#2E7AB8;--bright:#5BB8E8;--ice:#A8D8F0;
+  --orange:#E85420;--orange-g:rgba(232,84,32,0.12);
+  --forest:#1A3A6E;--forest2:#153060;--teal:#5BB8E8;--teal2:#2E7AB8;
+  --teal-g:rgba(91,184,232,0.18);--teal-g2:rgba(91,184,232,0.08);
+  --terra:#c0421a;--terra-g:rgba(192,66,26,0.1);
+  --text:#0d1f35;--text2:#2a4060;--text3:#6a96b8;
+  --bdr:rgba(91,184,232,0.25);--bdr2:rgba(91,184,232,0.42);
+  --r:16px;--rs:10px;
+  --shine:inset 0 1px 0 rgba(255,255,255,0.7),inset 1px 0 0 rgba(255,255,255,0.18);
+  --gs:0 4px 24px rgba(26,58,110,0.12),0 1px 4px rgba(26,58,110,0.08);
+  --gs2:0 8px 40px rgba(26,58,110,0.18),0 2px 12px rgba(26,58,110,0.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
+body{
+  min-height:100vh;
+  background:linear-gradient(160deg,#bdd8f4 0%,#cce4fa 20%,#daeffe 40%,#c8e2f8 60%,#b4d2ee 80%,#c0dcf4 100%);
+  background-attachment:fixed;
+}
+
+/* ── NAV — GLASS BOTTLE ── */
+.nav{
+  background:linear-gradient(160deg,
+    rgba(13,22,48,0.97) 0%,
+    rgba(20,58,120,0.94) 16%,
+    rgba(36,102,180,0.89) 32%,
+    rgba(70,162,220,0.84) 50%,
+    rgba(36,102,180,0.90) 66%,
+    rgba(20,58,120,0.94) 82%,
+    rgba(13,22,48,0.97) 100%);
+  backdrop-filter:blur(30px) saturate(200%);
+  -webkit-backdrop-filter:blur(30px) saturate(200%);
+  display:flex;align-items:stretch;padding:0 16px;
+  position:sticky;top:0;z-index:50;overflow-x:auto;scrollbar-width:none;
+  box-shadow:
+    inset 0 1px 0 rgba(168,216,240,0.55),
+    inset 0 -1px 0 rgba(10,20,45,0.4),
+    0 6px 40px rgba(20,58,120,0.45),
+    0 16px 70px rgba(13,22,48,0.3);
+  border-bottom:1px solid rgba(168,216,240,0.18);
+  position:relative;
+}
+/* Грани как у гранёного стекла */
+.nav::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0px, transparent 13px,
+    rgba(255,255,255,0.055) 13px, rgba(255,255,255,0.055) 14px
+  );
+  pointer-events:none;z-index:0;
+}
+/* Световой блик сверху */
+.nav::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;z-index:1;
+  background:linear-gradient(90deg,
+    transparent 0%, rgba(168,216,240,0.3) 10%,
+    rgba(255,255,255,0.9) 35%, rgba(200,230,250,1) 50%,
+    rgba(255,255,255,0.9) 65%, rgba(168,216,240,0.3) 90%,
+    transparent 100%);
+  pointer-events:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.logo{
+  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;
+  color:#fff;padding:14px 18px 14px 2px;
+  border-right:1px solid rgba(168,216,240,0.22);margin-right:10px;
+  white-space:nowrap;flex-shrink:0;letter-spacing:.06em;
+  text-shadow:0 0 24px rgba(168,216,240,0.9),0 0 8px rgba(91,184,232,0.6),0 1px 4px rgba(0,0,0,0.5);
+  position:relative;z-index:2;
+}
+.logo span{color:#A8D8F0;font-style:italic}
+.ntab{
+  padding:0 14px;font-size:13px;color:rgba(190,220,245,0.65);
+  cursor:pointer;border-bottom:2.5px solid transparent;
+  white-space:nowrap;transition:.2s;background:none;
+  border-top:none;border-left:none;border-right:none;
+  font-family:'DM Sans',sans-serif;display:flex;align-items:center;
+  gap:5px;flex-shrink:0;
+  text-shadow:0 1px 4px rgba(13,22,48,0.6);
+  position:relative;z-index:2;
+}
+.ntab.active{
+  color:#fff;
+  border-bottom-color:rgba(168,216,240,0.95);
+  text-shadow:0 0 20px rgba(168,216,240,0.95),0 0 8px rgba(91,184,232,0.7),0 1px 3px rgba(13,22,48,0.5);
+}
+.ntab:hover{color:rgba(255,255,255,0.92);text-shadow:0 0 12px rgba(168,216,240,0.6)}
+
+/* ── MAIN ── */
+.main{padding:20px 16px 60px;max-width:960px;margin:0 auto}
+.view{display:none}.view.active{display:block}
+.sec-hdr{margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--deep);letter-spacing:.02em}
+.sec-sub{color:var(--text3);font-size:12px;margin-top:2px}
+
+/* ── GLASS CARD ── */
+.card{
+  background:linear-gradient(145deg,
+    rgba(255,255,255,0.75) 0%,
+    rgba(224,240,254,0.62) 45%,
+    rgba(196,224,248,0.52) 100%);
+  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid rgba(168,216,240,0.38);
+  border-radius:var(--r);padding:18px;margin-bottom:16px;
+  box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.8),inset 1px 0 0 rgba(255,255,255,0.22);
+  transition:.2s;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.85),transparent);
+}
+.card:hover{box-shadow:var(--gs2),inset 0 1px 0 rgba(255,255,255,0.85);border-color:rgba(91,184,232,0.5);transform:translateY(-1px)}
+
+/* YACHT HEADER */
+.yc-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bdr)}
+.yc-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,rgba(91,184,232,0.25),rgba(26,58,110,0.15));display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;border:1px solid rgba(91,184,232,0.3);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+.yc-title{flex:1;min-width:0}
+.yc-name{font-size:15px;font-weight:500;color:var(--text);margin-bottom:3px;line-height:1.3}
+.yc-sub{font-size:11px;color:var(--text3)}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;flex-shrink:0}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;white-space:nowrap;font-weight:500;backdrop-filter:blur(8px)}
+.bg{background:rgba(30,140,80,.1);border:1px solid rgba(30,140,80,.28);color:#1a6a42}
+.br{background:var(--terra-g);border:1px solid rgba(192,66,26,.25);color:var(--terra)}
+.bb{background:var(--teal-g);border:1px solid rgba(91,184,232,.3);color:var(--deep)}
+.bgo{background:var(--orange-g);border:1px solid rgba(232,84,32,.3);color:var(--orange)}
+.btbd{background:rgba(192,66,26,.08);border:1px solid rgba(192,66,26,.2);color:var(--terra)}
+
+/* PRICE BLOCK */
+.price-block{background:linear-gradient(135deg,rgba(255,255,255,0.65),rgba(220,238,254,0.5));border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;border:1px solid var(--bdr);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+.pb-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;font-weight:500}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:6px}
+.pg-item{background:rgba(255,255,255,0.65);border:1px solid var(--bdr);border-radius:var(--rs);padding:8px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.8)}
+.pg-dur{font-size:10px;color:var(--text3);margin-bottom:3px}
+.pg-price{font-size:13px;font-weight:500;color:var(--deep)}
+.pg-comm{font-size:10px;color:var(--orange);margin-top:2px;font-weight:500}
+.season-table{width:100%;border-collapse:collapse;font-size:12px}
+.season-table th{text-align:left;padding:5px 8px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--bdr);font-size:11px}
+.season-table td{padding:5px 8px;border-bottom:1px solid rgba(91,184,232,0.1);color:var(--text)}
+.season-table tr:last-child td{border-bottom:none}
+.tbd-price{font-size:12px;color:var(--terra);font-style:italic;padding:4px 0}
+
+/* COMMISSION */
+.comm-row{background:linear-gradient(135deg,rgba(232,84,32,0.1),rgba(232,84,32,0.05));border:1px solid rgba(232,84,32,0.22);border-radius:var(--rs);padding:9px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5)}
+.cr-l{font-size:11px;color:var(--text2)}
+.cr-v{font-size:15px;font-weight:600;color:var(--orange)}
+
+/* FEATS */
+.feats{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.ft{background:rgba(91,184,232,0.12);border:1px solid rgba(91,184,232,0.25);border-radius:5px;font-size:11px;color:var(--deep);padding:3px 9px;backdrop-filter:blur(4px)}
+.comments{font-size:12px;color:var(--text2);background:rgba(255,255,255,0.55);border-radius:var(--rs);padding:8px 12px;margin-bottom:12px;border:1px solid var(--bdr);border-left:3px solid var(--bright)}
+
+/* OWNER */
+.owner-row{padding-top:13px;display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--deep),var(--mid));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(26,58,110,0.35)}
+.ow-info{flex:1;min-width:0}
+.ow-name{font-size:13px;font-weight:500;color:var(--text)}
+.ow-phone{font-size:11px;color:var(--text2);margin-top:1px}
+.ow-note{font-size:11px;color:var(--text3);margin-top:2px}
+.cbtns{display:flex;gap:5px;flex-wrap:wrap}
+.cbtn{font-size:11px;padding:5px 11px;border-radius:var(--rs);border:1px solid var(--bdr2);background:rgba(255,255,255,0.55);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;transition:.15s;white-space:nowrap;backdrop-filter:blur(8px)}
+.cbtn:hover{background:rgba(255,255,255,0.85)}
+.cbtn.wa{border-color:rgba(30,140,80,.3);color:#1a6a42;background:rgba(30,140,80,.07)}
+.cbtn.tg{border-color:rgba(91,184,232,.3);color:var(--deep);background:var(--teal-g2)}
+
+/* SEARCH */
+.sbox{background:linear-gradient(145deg,rgba(255,255,255,0.78),rgba(220,238,254,0.65));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:18px;box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.85);position:relative;overflow:hidden}
+.sbox::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent)}
+.sbox-title{font-size:11px;font-weight:500;color:var(--deep);text-transform:uppercase;letter-spacing:.6px;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.sbox-title::before{content:'';width:3px;height:14px;background:linear-gradient(to bottom,var(--bright),var(--deep));border-radius:2px;display:inline-block}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;color:var(--text3);font-weight:500}
+.fg select,.fg input{background:rgba(255,255,255,0.65);border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--text);font-size:13px;padding:8px 10px;font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:.15s;backdrop-filter:blur(8px)}
+.fg select:focus,.fg input:focus{border-color:var(--bright);background:rgba(255,255,255,0.9)}
+.fg input::placeholder{color:var(--text3)}
+.sbtn{background:linear-gradient(135deg,var(--mid),var(--deep));color:#fff;border:1px solid rgba(91,184,232,0.3);border-radius:var(--rs);padding:10px 22px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.18s;box-shadow:0 4px 16px rgba(26,58,110,0.3),inset 0 1px 0 rgba(168,216,240,0.3)}
+.sbtn:hover{background:linear-gradient(135deg,var(--orange),#c0380a);border-color:rgba(232,84,32,0.4);box-shadow:0 6px 24px rgba(232,84,32,0.4)}
+.rmeta{font-size:12px;color:var(--text3);margin-bottom:12px;padding-left:2px}
+
+/* OWNERS */
+.oc{background:linear-gradient(145deg,rgba(255,255,255,0.78),rgba(220,238,254,0.62));backdrop-filter:blur(18px);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.85);position:relative;overflow:hidden}
+.oc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent)}
+.oc-note{background:rgba(91,184,232,0.1);border-radius:var(--rs);padding:7px 11px;font-size:12px;color:var(--deep);margin-bottom:10px;border-left:3px solid var(--bright)}
+.ypill{background:rgba(255,255,255,0.6);border:1px solid var(--bdr);border-radius:20px;font-size:11px;color:var(--text2);padding:3px 10px;backdrop-filter:blur(4px)}
+
+/* TARIFF */
+.tc{display:flex;gap:10px;margin-bottom:13px;flex-wrap:wrap;align-items:center}
+.tc select{background:rgba(255,255,255,0.65);border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--text);font-size:13px;padding:7px 10px;font-family:'DM Sans',sans-serif;outline:none;backdrop-filter:blur(8px)}
+.tw{overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--gs);backdrop-filter:blur(12px);background:rgba(255,255,255,0.5)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:linear-gradient(135deg,rgba(13,22,48,0.94),rgba(26,58,120,0.90),rgba(46,122,184,0.88));color:rgba(255,255,255,0.92);padding:10px 12px;text-align:left;font-weight:500;white-space:nowrap;font-size:11px;letter-spacing:.04em}
+tbody td{padding:9px 12px;border-bottom:1px solid rgba(91,184,232,0.12);color:var(--text);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(91,184,232,0.07)}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dh{background:var(--orange)}.dm{background:var(--bright)}.dl{background:#a0c8e8}
+.tp{font-weight:500;color:var(--deep)}.tb{color:var(--mid);font-weight:500}
+.tc2{color:var(--orange);font-size:10px;font-weight:500}
+.legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)}
+
+/* CRM */
+.booking-card{background:linear-gradient(145deg,rgba(255,255,255,0.78),rgba(220,238,254,0.62));backdrop-filter:blur(18px);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.85);display:flex;gap:14px;align-items:flex-start;position:relative;overflow:hidden;transition:.18s}
+.booking-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent)}
+.booking-card:hover{box-shadow:var(--gs2),inset 0 1px 0 rgba(255,255,255,0.9)}
+.booking-status{width:4px;border-radius:3px;align-self:stretch;flex-shrink:0;min-height:60px}
+.booking-status.booked{background:linear-gradient(to bottom,var(--deep),var(--mid))}
+.booking-status.pending{background:linear-gradient(to bottom,var(--orange),#f07040)}
+.booking-status.working{background:linear-gradient(to bottom,var(--bright),var(--ice))}
+.booking-info{flex:1;min-width:0}
+.booking-yacht{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.booking-client{font-size:12px;color:var(--text2);margin-bottom:4px}
+.booking-date{font-size:13px;color:var(--deep);font-weight:500}
+.booking-meta{font-size:11px;color:var(--text3);margin-top:4px}
+.booking-actions{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0}
+.status-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;backdrop-filter:blur(8px)}
+.sb-booked{background:rgba(26,58,110,.1);color:var(--deep);border:1px solid rgba(26,58,110,.2)}
+.sb-pending{background:var(--orange-g);color:var(--orange);border:1px solid rgba(232,84,32,.2)}
+.sb-working{background:var(--teal-g);color:var(--deep);border:1px solid rgba(91,184,232,.3)}
+.act-btn{font-size:11px;padding:5px 11px;border-radius:7px;border:1px solid var(--bdr2);background:rgba(255,255,255,0.55);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;white-space:nowrap;backdrop-filter:blur(8px)}
+.act-btn:hover{background:rgba(255,255,255,0.88)}
+.act-btn.primary{background:linear-gradient(135deg,var(--mid),var(--deep));color:#fff;border:none;box-shadow:0 3px 10px rgba(26,58,110,0.25)}
+
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav{background:rgba(255,255,255,0.6);border:1px solid var(--bdr2);border-radius:var(--rs);padding:7px 14px;cursor:pointer;font-size:13px;color:var(--deep);font-family:'DM Sans',sans-serif;transition:.15s;backdrop-filter:blur(8px)}
+.cal-nav:hover{background:linear-gradient(135deg,var(--mid),var(--deep));color:#fff;border-color:transparent;box-shadow:0 3px 14px rgba(26,58,110,0.3)}
+.cal-month{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--deep)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-name{text-align:center;font-size:10px;font-weight:500;color:var(--text3);padding:5px 0;text-transform:uppercase;letter-spacing:.04em}
+.cal-day{aspect-ratio:1;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:.15s;border:1px solid transparent;background:rgba(255,255,255,0.38);backdrop-filter:blur(4px);flex-direction:column;gap:1px}
+.cal-day:hover{background:rgba(91,184,232,0.2);border-color:var(--bright)}
+.cal-day.empty{cursor:default;background:transparent}
+.cal-day.today{border-color:var(--bright);color:var(--deep);font-weight:600;background:rgba(91,184,232,0.12)}
+.cal-day.avail{background:rgba(91,184,232,0.18);border-color:rgba(91,184,232,0.3);color:var(--deep)}
+.cal-day.booked{background:linear-gradient(135deg,rgba(26,58,110,0.88),rgba(46,122,184,0.75));color:#fff;border-color:var(--mid);box-shadow:0 2px 10px rgba(26,58,110,0.3)}
+.cal-day.pending{background:linear-gradient(135deg,rgba(232,84,32,0.15),rgba(232,84,32,0.08));border-color:rgba(232,84,32,.35);color:var(--orange)}
+.cal-day.unavail{background:linear-gradient(135deg,rgba(192,66,26,0.12),rgba(192,66,26,0.06));border-color:rgba(192,66,26,.25);color:var(--terra)}
+.cal-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cal-leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.cal-dot{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+
+/* YACHT CAL SELECTOR */
+.yacht-cal-selector{background:linear-gradient(145deg,rgba(255,255,255,0.78),rgba(220,238,254,0.62));backdrop-filter:blur(18px);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;margin-bottom:16px;box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.85)}
+.ycs-label{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px}
+.ycs-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ycs-pill{padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:.15s;border:1px solid var(--bdr2);background:rgba(255,255,255,0.55);color:var(--text2);backdrop-filter:blur(6px)}
+.ycs-pill.active{background:linear-gradient(135deg,var(--mid),var(--deep));color:#fff;border-color:rgba(91,184,232,0.3);box-shadow:0 3px 12px rgba(26,58,110,0.3),inset 0 1px 0 rgba(168,216,240,0.3)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,18,40,0.45);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:rgba(232,244,254,0.88);backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(32px) saturate(180%);border-radius:var(--r);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(26,58,110,0.22),inset 0 1px 0 rgba(255,255,255,0.85);border:1px solid rgba(168,216,240,0.45)}
+.modal-hdr{background:linear-gradient(135deg,rgba(13,22,48,0.95),rgba(26,58,120,0.92),rgba(46,122,184,0.88));padding:16px 20px;border-radius:var(--r) var(--r) 0 0;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(26,58,110,0.2)}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:#fff;font-weight:500;text-shadow:0 0 16px rgba(168,216,240,0.7)}
+.modal-close{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close:hover{background:rgba(255,255,255,0.32)}
+.modal-body{padding:20px}
+.mf{margin-bottom:14px}
+.mf label{display:block;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.mf input,.mf select,.mf textarea{width:100%;padding:9px 12px;border:1px solid var(--bdr2);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:rgba(255,255,255,0.72);outline:none;transition:.15s;backdrop-filter:blur(8px)}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--bright);background:rgba(255,255,255,0.92)}
+.mf textarea{height:70px;resize:none}
+.mf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{padding:0 20px 20px;display:flex;gap:8px;justify-content:flex-end}
+.mbtn{padding:9px 20px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;border:none}
+.mbtn-primary{background:linear-gradient(135deg,var(--mid),var(--deep));color:#fff;box-shadow:0 4px 14px rgba(26,58,110,0.3),inset 0 1px 0 rgba(168,216,240,0.3)}
+.mbtn-primary:hover{background:linear-gradient(135deg,var(--orange),#c0380a);box-shadow:0 4px 18px rgba(232,84,32,0.4)}
+.mbtn-secondary{background:rgba(255,255,255,0.65);color:var(--text2);border:1px solid var(--bdr2);backdrop-filter:blur(8px)}
+.mbtn-secondary:hover{background:rgba(255,255,255,0.88)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:linear-gradient(135deg,var(--mid),var(--deep));border-radius:var(--rs);padding:9px 18px;font-size:12px;color:#fff;opacity:0;transition:.22s;z-index:999;pointer-events:none;box-shadow:0 8px 24px rgba(26,58,110,0.3),inset 0 1px 0 rgba(168,216,240,0.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.mf-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">MyYacht<span>Manager</span></div>
+  <button class="ntab active" onclick="showView('search')" id="nt-search">🔍 Поиск</button>
+  <button class="ntab" onclick="showView('crm')" id="nt-crm">📋 Брони</button>
+  <button class="ntab" onclick="showView('calendar')" id="nt-calendar">📅 Календарь</button>
+  <button class="ntab" onclick="showView('catalog')" id="nt-catalog">⛵ Все яхты</button>
+  <button class="ntab" onclick="showView('owners')" id="nt-owners">👤 Владельцы</button>
+  <button class="ntab" onclick="showView('tariff')" id="nt-tariff">📊 Тарифы</button>
+</nav>
+<div class="main">
+<div class="view active" id="view-search">
+  <div class="sec-hdr"><div><div class="sec-title">Поиск яхты</div><div class="sec-sub">Подбор под запрос клиента</div></div></div>
+  <div class="sbox">
+    <div class="sbox-title">Критерии клиента</div>
+    <div class="filters">
+      <div class="fg"><label>Тип</label><select id="fType"><option value="">Любой</option><option>Моторная</option><option>Парусная</option><option>Катамаран</option><option>Катер</option><option>Гулет</option><option>VIP / Суперяхта</option></select></div>
+      <div class="fg"><label>Марина</label><select id="fMarina"><option value="">Любая</option><option>Porto Montenegro</option><option>Porto Novi</option><option>Tivat</option><option>Budva</option><option>Kotor</option><option>HN</option><option>Bar</option><option>Lazure</option><option>Risan</option><option>Perast</option><option>Зеленика</option><option>Ulcinj</option><option>Lustica</option></select></div>
+      <div class="fg"><label>Гостей мин.</label><input type="number" id="fGuests" min="1" placeholder="напр. 8"></div>
+      <div class="fg"><label>Кают мин.</label><input type="number" id="fCabins" min="0" placeholder="напр. 2"></div>
+      <div class="fg"><label>Бюджет день €</label><input type="number" id="fBudget" placeholder="макс. цена"></div>
+      <div class="fg"><label>Топливо</label><select id="fFuel"><option value="">Неважно</option><option value="yes">Включено</option><option value="no">Не включено</option><option value="extra">Extra</option></select></div>
+    </div>
+    <button class="sbtn" onclick="doSearch()">🔍 Найти яхты</button>
+  </div>
+  <div class="rmeta" id="searchMeta"></div>
+  <div id="searchResults"></div>
+</div>
+<div class="view" id="view-crm">
+  <div class="sec-hdr"><div><div class="sec-title">Брони & Работа</div><div class="sec-sub">Активные запросы и брони</div></div><button class="sbtn" onclick="openAddBooking()" style="font-size:12px;padding:8px 14px">+ Добавить</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+    <div class="ycs-pill active" onclick="filterCRM('all',this)">Все</div>
+    <div class="ycs-pill" onclick="filterCRM('booked',this)">✅ Подтверждено</div>
+    <div class="ycs-pill" onclick="filterCRM('pending',this)">⏳ Жду ответа</div>
+    <div class="ycs-pill" onclick="filterCRM('working',this)">🔄 В работе</div>
+  </div>
+  <div id="crmList"></div>
+</div>
+<div class="view" id="view-calendar">
+  <div class="sec-hdr"><div><div class="sec-title">Календарь доступности</div><div class="sec-sub">Отмечай доступность и брони по каждой яхте</div></div></div>
+  <div class="yacht-cal-selector"><div class="ycs-label">Выбери яхту</div><div class="ycs-pills" id="calYachtPills"></div></div>
+  <div class="sbox" style="padding:18px">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="changeMonth(-1)">← Пред.</button>
+      <div class="cal-month" id="calMonthLabel"></div>
+      <button class="cal-nav" onclick="changeMonth(1)">След. →</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="cal-leg"><div class="cal-dot" style="background:rgba(91,184,232,0.3);border:1px solid var(--bright)"></div>Доступна</div>
+      <div class="cal-leg"><div class="cal-dot" style="background:linear-gradient(135deg,var(--deep),var(--mid))"></div>Забронировано</div>
+      <div class="cal-leg"><div class="cal-dot" style="background:var(--orange-g);border:1px solid rgba(232,84,32,.35)"></div>Жду подтв.</div>
+      <div class="cal-leg"><div class="cal-dot" style="background:var(--terra-g);border:1px solid rgba(192,66,26,.25)"></div>Недоступна</div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:6px">Нажми на дату чтобы изменить статус</div>
+</div>
+<div class="view" id="view-catalog">
+  <div class="sec-hdr"><div><div class="sec-title">Все яхты <span id="catalogCount" style="font-size:15px;color:var(--text3)"></span></div><div class="sec-sub">Полная база — контакты, цены, комиссия</div></div></div>
+  <div id="catalogList"></div>
+</div>
+<div class="view" id="view-owners">
+  <div class="sec-hdr"><div><div class="sec-title">Владельцы и агенты</div></div></div>
+  <div id="ownersList"></div>
+</div>
+<div class="view" id="view-tariff">
+  <div class="sec-hdr"><div><div class="sec-title">Тарифная сетка</div></div></div>
+  <div class="tc"><select id="tYacht" onchange="renderTariff()"></select></div>
+  <div class="tw"><table id="tariffTable"></table></div>
+  <div class="legend"><div class="leg"><span class="sdot dh"></span>Высокий — июль, август</div><div class="leg"><span class="sdot dm"></span>Средний — май, июнь, сентябрь</div><div class="leg"><span class="sdot dl"></span>Низкий — остальные</div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="bookingModal" onclick="if(event.target===this)closeModal('bookingModal')">
+  <div class="modal-box">
+    <div class="modal-hdr"><div class="modal-title" id="bookingModalTitle">Новая бронь</div><button class="modal-close" onclick="closeModal('bookingModal')">×</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Яхта</label><select id="bYacht"></select></div>
+      <div class="mf-row"><div class="mf"><label>Дата начала</label><input type="date" id="bDateFrom"></div><div class="mf"><label>Дата конца</label><input type="date" id="bDateTo"></div></div>
+      <div class="mf"><label>Клиент</label><input type="text" id="bClient" placeholder="Имя клиента"></div>
+      <div class="mf"><label>Контакт</label><input type="text" id="bContact" placeholder="Telegram / телефон"></div>
+      <div class="mf"><label>Статус</label><select id="bStatus"><option value="working">🔄 В работе</option><option value="pending">⏳ Жду ответа</option><option value="booked">✅ Подтверждено</option></select></div>
+      <div class="mf-row"><div class="mf"><label>Сумма клиенту €</label><input type="number" id="bTotal" placeholder="0"></div><div class="mf"><label>Моя комиссия €</label><input type="number" id="bComm" placeholder="0"></div></div>
+      <div class="mf"><label>Заметка</label><textarea id="bNote" placeholder="Детали..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="mbtn mbtn-secondary" onclick="closeModal('bookingModal')">Отмена</button><button class="mbtn mbtn-primary" onclick="saveBooking()">Сохранить</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="dayModal" onclick="if(event.target===this)closeModal('dayModal')">
+  <div class="modal-box" style="max-width:340px">
+    <div class="modal-hdr"><div class="modal-title" id="dayModalTitle">Статус дня</div><button class="modal-close" onclick="closeModal('dayModal')">×</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button onclick="setDayStatus('avail')" style="padding:14px;border-radius:var(--rs);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;background:rgba(91,184,232,0.15);color:var(--deep);border:1px solid rgba(91,184,232,0.3);transition:.15s;backdrop-filter:blur(8px)">✅ Доступна</button>
+        <button onclick="setDayStatus('booked')" style="padding:14px;border-radius:var(--rs);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;background:linear-gradient(135deg,var(--deep),var(--mid));color:#fff;border:none;box-shadow:0 3px 12px rgba(26,58,110,0.25);transition:.15s">📌 Забронировано</button>
+        <button onclick="setDayStatus('pending')" style="padding:14px;border-radius:var(--rs);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--orange-g);color:var(--orange);border:1px solid rgba(232,84,32,0.3);transition:.15s;backdrop-filter:blur(8px)">⏳ Жду ответа</button>
+        <button onclick="setDayStatus('unavail')" style="padding:14px;border-radius:var(--rs);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--terra-g);color:var(--terra);border:1px solid rgba(192,66,26,0.2);transition:.15s;backdrop-filter:blur(8px)">🚫 Недоступна</button>
+      </div>
+      <button onclick="setDayStatus(null)" class="mbtn mbtn-secondary" style="width:100%">Очистить</button>
+    </div>
+  </div>
+</div>
+<script>
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function season(m){if(m===6||m===7)return'high';if(m===4||m===5||m===8)return'mid';return'low';}
+const SMULT={high:1.0,mid:0.75,low:0.5};
+const SLBL={high:'▲ Высокий',mid:'◆ Средний',low:'▼ Низкий'};
+const YACHTS=[
+{id:0,name:"Marea",model:"PR Marine 18m",icon:"⚡",type:"Моторная",marina:"Tivat",cabins:4,guests:16,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"4":2200,"6":2400,"8":2400,"12":3000},dayRates:[3500],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Топливо включено. Обновлена 2026.",feats:["Барбекю","SUP","Каяк","Топливо вкл."],comments:"4ч=2200 6ч=2400 8ч=2400 12ч=3000 день=3500"},
+{id:1,name:"Abacus 70",model:"PR Marine 70ft",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:4,guests:16,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"4":2200,"6":2400,"8":2600,"12":3000},dayRates:[3900],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Skipper и deckhand включены",feats:["Skipper","Deckhand"],comments:""},
+{id:2,name:"Fairline Phantom 42",model:"Fairline Phantom 42",icon:"⚡",type:"Моторная",marina:"Tivat",cabins:2,guests:8,fuel:"no",commission:300,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1500],weekRates:[],priceTBD:false,ownerName:"Александр",ownerPhone:"+382 67 423 467",ownerWA:true,ownerTG:null,ownerNote:"Марина аэропорт",feats:[],comments:"Net 1500 + 300 комиссии"},
+{id:3,name:"Simon 4 (Chaparral 370)",model:"Chaparral 370 2008",icon:"🚤",type:"Катер",marina:"Budva",cabins:1,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1050],weekRates:[],priceTBD:false,ownerName:"Dada",ownerPhone:"+382 67 444 550",ownerWA:true,ownerTG:null,ownerNote:"Рус: +382 68 444 499",feats:[],comments:""},
+{id:4,name:"Hana (Princess 40)",model:"Princess 40",icon:"⚡",type:"Моторная",marina:"HN (Lazure)",cabins:3,guests:12,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"до 20.05",day:1300,note:"или 1700 с топл."},{label:"20.05-20.09",day:1700,note:"или 1300 net + топл."}],hourPrices:{"8":1700},dayRates:[1300,1700],weekRates:[],priceTBD:false,ownerName:"Andrijana",ownerPhone:"+382 68 220 011",ownerWA:true,ownerTG:null,ownerNote:"Goran 069303376",feats:[],comments:""},
+{id:5,name:"Goldsmith",model:"Goldsmith Motor",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:3,guests:12,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"1.4-15.6",day:1600},{label:"16.6-20.7",day:1700},{label:"21.7-25.8",day:1800},{label:"26.8-21.9",day:1700},{label:"22.9-1.11",day:1600}],hourPrices:{},dayRates:[1600,1700,1800],weekRates:[],priceTBD:false,ownerName:"Bojana/Alex",ownerPhone:"+382 67 181 008",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:6,name:"Tena (Azimut 53 Fly)",model:"Azimut 53 Fly",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:3,guests:12,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"1.4-15.6",day:3000},{label:"16.6-20.7",day:3300},{label:"21.7-25.8",day:3500},{label:"26.8-21.9",day:3300},{label:"22.9-1.11",day:3000}],hourPrices:{},dayRates:[3000,3300,3500],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:7,name:"Dante (Azimut 60 Fly)",model:"Azimut 60 Fly",icon:"⚡",type:"Моторная",marina:"Porto Novi",cabins:3,guests:10,fuel:"extra",commission:25,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"1.06-10.06",day:4200},{label:"11.06-20.06",day:5000},{label:"21.06-10.07",day:5700},{label:"11.07-20.08",day:6600},{label:"21.08-10.09",day:5700},{label:"11.09-30.09",day:5000}],hourPrices:{},dayRates:[4200,5700,6600],weekRates:[],priceTBD:false,ownerName:"Slobo",ownerPhone:"+381 65 232 4234",ownerWA:true,ownerTG:null,ownerNote:"Без ДР. ЧГ: 067232889",feats:[],comments:"25% комиссии вкл."},
+{id:8,name:"Onesta (Cranchi 44 HT)",model:"Cranchi M44 HT",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:6,fuel:"no",commission:300,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"Май/Сент/Окт",day:1500},{label:"Лето июн-авг",day:2000}],hourPrices:{},dayRates:[1500,2000],weekRates:[],priceTBD:false,ownerName:"Азамат",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"БЕЗ ДР И ВЕЧЕРИНОК",feats:["Без ДР"],comments:""},
+{id:9,name:"Julia S (Azimut 98)",model:"Azimut 98",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Montenegro",cabins:4,guests:12,fuel:"no",commission:1200,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[8500],weekRates:[],priceTBD:false,ownerName:"Светлана",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:10,name:"Sunseeker 95 R",model:"Sunseeker 95",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"no",commission:2500,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[12500],weekRates:[],priceTBD:false,ownerName:"Oleg",ownerPhone:"+382 68 849 659",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:11,name:"Carpe Diem (Bavaria s37)",model:"Bavaria s37",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:12,fuel:"no",commission:600,commissionType:"net",priceMode:"fixed",hourPrices:{"8":900,"12":1400},dayRates:[1400],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+381 65 536 9705",ownerWA:true,ownerTG:null,ownerNote:"Skipper+hostess включены",feats:["Skipper вкл.","Hostess вкл."],comments:""},
+{id:12,name:"Timerkhan (Cranchi Z35)",model:"Cranchi Z35",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:0,guests:12,fuel:"no",commission:400,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[2200],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 68 244 442",ownerWA:true,ownerTG:null,ownerNote:"10% комиссии в цене",feats:[],comments:"Net 2000"},
+{id:13,name:"Prestige 50 M&M",model:"Prestige 50 Flybridge",icon:"⚡",type:"Моторная",marina:"Budva",cabins:3,guests:8,fuel:"no",commission:400,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[3600],weekRates:[],priceTBD:false,ownerName:"Stefan Mirkovic",ownerPhone:"+381 64 643 1799",ownerWA:true,ownerTG:null,ownerNote:"+382 68 492 481",feats:[],comments:"Net 3200"},
+{id:14,name:"Ginger (Prestige 590)",model:"Prestige 590 Flybridge",icon:"⚡",type:"Моторная",marina:"Budva",cabins:3,guests:6,fuel:"no",commission:670,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[4000],weekRates:[],priceTBD:false,ownerName:"Stefan Mirkovic",ownerPhone:"+381 64 643 1799",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"Net 3700"},
+{id:15,name:"FJORD 44 Dems",model:"FJORD 44",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:10,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[2600],weekRates:[],priceTBD:false,ownerName:"Allseasonyachts",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:"Net 2400"},
+{id:16,name:"Azimut Grande 26M",model:"Azimut Grande 26M 2025",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Montenegro",cabins:5,guests:10,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[],weekRates:[97000],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Новая 2025. Jet Tender 2xSeabob Jetboard",feats:["Jet Tender","2xSeabob","Электросёрфборд","Полный экипаж"],comments:"Только недельная"},
+{id:17,name:"Azimut 98 Leonardo",model:"Azimut 98 Leonardo",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Novi",cabins:4,guests:12,fuel:"extra",commission:1200,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[9000],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Джакузи флайбридж",feats:["Джакузи","Флайбридж"],comments:""},
+{id:18,name:"Cranchi 44 (клиент)",model:"Cranchi M44 HT 2018",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:6,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[2000],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Кондиционер купальная платформа",feats:[],comments:""},
+{id:19,name:"Cranchi Z35 (клиент)",model:"Cranchi Z35 2021",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:12,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[2200],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:20,name:"Dominator 68S",model:"Dominator 68S Flybridge",icon:"⚡",type:"Моторная",marina:"Budva",cabins:3,guests:15,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[4000],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Refit 2022 Nuvolari Lenard",feats:["Флайбридж"],comments:""},
+{id:21,name:"Galeon 445 Fly",model:"Galeon 445 Fly",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:2,guests:8,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[2400],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Откидные балконы флайбридж",feats:[],comments:""},
+{id:22,name:"KeyLargo 36",model:"Sessa Key Largo 36",icon:"🚤",type:"Катер",marina:"Porto Montenegro",cabins:1,guests:6,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1600],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:23,name:"Mirage IV (Princess 40M)",model:"Princess 40M 2024",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Montenegro",cabins:6,guests:12,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[],weekRates:[190000],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"2024 Пляж-клуб водная горка",feats:["Пляж-клуб","Водная горка","2xSeabob","Гидроцикл"],comments:"Только недельная"},
+{id:24,name:"Princess 32M",model:"Princess 32M 2012",icon:"👑",type:"VIP / Суперяхта",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"extra",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[11000],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:["Флайбридж"],comments:""},
+{id:25,name:"Sommeliere (Oceanis 50)",model:"Beneteau Oceanis 50",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:4,guests:12,fuel:"yes",commission:15,commissionType:"incl",priceMode:"fixed",hourPrices:{"8":700},dayRates:[700],weekRates:[],priceTBD:false,ownerName:"Андрей и Маргарита",ownerPhone:"+382 68 262 667",ownerWA:true,ownerTG:null,ownerNote:"yacht.somelier@gmail.com",feats:["15% агент. в цене"],comments:""},
+{id:26,name:"Helena (Elan 4E)",model:"Elan 4E",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:9,fuel:"yes",commission:15,commissionType:"incl",priceMode:"fixed",hourPrices:{"8":600},dayRates:[600],weekRates:[],priceTBD:false,ownerName:"Андрей и Маргарита",ownerPhone:"+382 68 262 667",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:27,name:"Salsa (Oceanis 38)",model:"Beneteau Oceanis 38",icon:"⛵",type:"Парусная",marina:"HN",cabins:3,guests:8,fuel:"yes",commission:50,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"Окт-Май",hourly4:350,note:"+50/ч"},{label:"Июнь",hourly4:450,note:"+50/ч"},{label:"Июль-Авг",hourly4:500,note:"+50/ч"},{label:"Сентябрь",hourly4:400,note:"+50/ч"}],hourPrices:{"4":450,"6":550,"8":650},dayRates:[700],weekRates:[],priceTBD:false,ownerName:"Аня Андрей",ownerPhone:"+382 69 361 719",ownerWA:true,ownerTG:null,ownerNote:"50 комиссии в цене",feats:["Гриль","Снорклинг"],comments:""},
+{id:28,name:"Orange (Elan 40)",model:"Elan Impression 40",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:8,fuel:"yes",commission:10,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[600],weekRates:[],priceTBD:false,ownerName:"Елена",ownerPhone:"+382 69 949 404",ownerWA:true,ownerTG:null,ownerNote:"redsail.me",feats:[],comments:"10% в цене"},
+{id:29,name:"Hermes 55",model:"Hermes 55",icon:"⛵",type:"Парусная",marina:"Tivat (Solila)",cabins:5,guests:10,fuel:"yes",commission:300,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1200],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:30,name:"Romango (Dufour 36)",model:"Dufour 36",icon:"⛵",type:"Парусная",marina:"Porto Montenegro",cabins:3,guests:6,fuel:"yes",commission:150,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[600],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:31,name:"Jovana (Bruce Roberts 44)",model:"Bruce Roberts 44",icon:"⛵",type:"Парусная",marina:"Зеленика",cabins:2,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"8":500},dayRates:[500],weekRates:[],priceTBD:false,ownerName:"Юрий",ownerPhone:"+382 69 786 914",ownerWA:true,ownerTG:null,ownerNote:"jovanaboat@gmail.com",feats:[],comments:"60/час"},
+{id:32,name:"Altair (Bavaria 46)",model:"Bavaria Cruiser 46",icon:"⛵",type:"Парусная",marina:"Kotor",cabins:4,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"27.04-15.05",day:700},{label:"16.05-05.06",day:800},{label:"06.06-26.06",day:850},{label:"27.06-28.08",day:900},{label:"29.08-02.10",day:800},{label:"03.10-30.10",day:700}],hourPrices:{},dayRates:[700,850,900],weekRates:[],priceTBD:false,ownerName:"Tripo Moskov",ownerPhone:"+382 67 570 203",ownerWA:true,ownerTG:null,ownerNote:"Динги +100 Снорклинг +50",feats:["Динги +100","Снорклинг +50"],comments:""},
+{id:33,name:"Gulia (Sun Odyssey 349)",model:"Jeanneau Sun Odyssey 349",icon:"⛵",type:"Парусная",marina:"Tivat (Solila)",cabins:3,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1100],weekRates:[],priceTBD:false,ownerName:"Александр Крутипорох",ownerPhone:"+382 67 883 466",ownerWA:false,ownerTG:"@alexkrutiporikh",ownerNote:"Telegram",feats:[],comments:""},
+{id:34,name:"Stay Calm (Bavaria 46)",model:"Bavaria 46",icon:"⛵",type:"Парусная",marina:"Kotor",cabins:4,guests:10,fuel:"no",commission:150,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Апрель",day:500},{label:"Май",day:600},{label:"Июнь",day:700},{label:"Июль",day:750},{label:"Август",day:750},{label:"Сентябрь",day:650},{label:"Октябрь",day:600}],hourPrices:{},dayRates:[500,700,750],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 67 345 452",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:35,name:"Astra (Bavaria 50)",model:"Bavaria 50",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:10,fuel:"yes",commission:160,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[800],weekRates:[],priceTBD:false,ownerName:"Андрей",ownerPhone:"+382 67 242 485",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:36,name:"Jeanneau SO 37",model:"Jeanneau Sun Odyssey 37",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:6,fuel:"yes",commission:100,commissionType:"net",priceMode:"fixed",hourPrices:{"4":300,"6":400,"8":500},dayRates:[600],weekRates:[],priceTBD:false,ownerName:"Семен",ownerPhone:"+7 918 743 8095",ownerWA:true,ownerTG:null,ownerNote:"В чартере с июля",feats:[],comments:""},
+{id:37,name:"Stella (Oceanis 45)",model:"Oceanis 45",icon:"⛵",type:"Парусная",marina:"Lazure",cabins:4,guests:9,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"6":400},dayRates:[750],weekRates:[],priceTBD:false,ownerName:"Jelena",ownerPhone:"+382 69 590 657",ownerWA:true,ownerTG:null,ownerNote:"office@yachtingadria.com",feats:[],comments:"Полдня 400"},
+{id:38,name:"Vera (Bavaria 51)",model:"Bavaria 51 Cruiser",icon:"⛵",type:"Парусная",marina:"Lazure",cabins:5,guests:12,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"6":500},dayRates:[900],weekRates:[],priceTBD:false,ownerName:"Jelena",ownerPhone:"+382 69 590 657",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"Полдня 500"},
+{id:39,name:"Rumba (Oceanis 45)",model:"Oceanis 45",icon:"⛵",type:"Парусная",marina:"Lazure",cabins:3,guests:8,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"6":400},dayRates:[700],weekRates:[],priceTBD:false,ownerName:"Jelena",ownerPhone:"+382 69 590 657",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"Полдня 400"},
+{id:40,name:"Sarabande (Elan 43)",model:"Elan 43 2000",icon:"⛵",type:"Парусная",marina:"Risan",cabins:4,guests:12,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Май",day:500},{label:"Июнь",day:550},{label:"Июль-Авг",day:600},{label:"Сентябрь",day:550}],hourPrices:{},dayRates:[500,550,600],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 67 305 080",ownerWA:true,ownerTG:null,ownerNote:"11:00-19:00",feats:[],comments:""},
+{id:41,name:"Bavaria 39 net (Диана)",model:"Bavaria 39",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:8,fuel:"yes",commission:25,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"15.04-14.05",hourly4:220,hourly6:300,hourly8:380},{label:"15.05-14.06",hourly4:260,hourly6:340,hourly8:425},{label:"15.06-14.09",hourly4:310,hourly6:380,hourly8:470},{label:"15.09-14.10",hourly4:260,hourly6:340,hourly8:380}],hourPrices:{"4":260,"6":340,"8":425},dayRates:[],weekRates:[],priceTBD:false,ownerName:"Диана",ownerPhone:"+382 68 308 253",ownerWA:true,ownerTG:null,ownerNote:"Комиссия 25%",feats:[],comments:"Только почасово"},
+{id:42,name:"Axion (Bavaria 39)",model:"Bavaria 39 Cruiser",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:3,guests:8,fuel:"no",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[700],weekRates:[],priceTBD:false,ownerName:"Vitalij",ownerPhone:"+382 68 237 099",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"Net 560"},
+{id:43,name:"Mambo (Oceanis 45)",model:"Oceanis 45",icon:"⛵",type:"Парусная",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[1100],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 69 335 855",ownerWA:true,ownerTG:null,ownerNote:"info@ancyrasailing.com",feats:[],comments:""},
+{id:44,name:"Glory (Oceanis 46)",model:"Oceanis 46",icon:"⛵",type:"Парусная",marina:"Bar",cabins:3,guests:8,fuel:"yes",commission:150,commissionType:"net",priceMode:"fixed",hourPrices:{"4":400,"8":650},dayRates:[550],weekRates:[],priceTBD:false,ownerName:"Дмитрий",ownerPhone:"+382 68 812 223",ownerWA:true,ownerTG:null,ownerNote:"4ч=400 +50/доп.час",feats:[],comments:""},
+{id:45,name:"Hanse 445 Manu",model:"Hanse 445",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:4,guests:8,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{},dayRates:[1020],weekRates:[],priceTBD:false,ownerName:"Андрей",ownerPhone:"—",ownerWA:false,ownerTG:"@skipperandrey",ownerNote:"",feats:[],comments:""},
+{id:46,name:"Love in White",model:"Bavaria парус",icon:"⛵",type:"Парусная",marina:"Bar",cabins:2,guests:6,fuel:"yes",commission:200,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1000],weekRates:[],priceTBD:false,ownerName:"Ольга Дон",ownerPhone:"+7 903 749 7560",ownerWA:true,ownerTG:null,ownerNote:"100/ч с июня",feats:[],comments:"Net 800"},
+{id:47,name:"Dufour 460 GL",model:"Dufour 460 GL",icon:"⛵",type:"Парусная",marina:"Tivat",cabins:4,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[800],weekRates:[],priceTBD:true,ownerName:"Serhan",ownerPhone:"+382 68 919 196",ownerWA:true,ownerTG:null,ownerNote:"Жду инфу",feats:[],comments:"Цена уточняется"},
+{id:48,name:"Bavaria 49 Virtus",model:"Bavaria 49",icon:"⛵",type:"Парусная",marina:"Kotor",cabins:5,guests:12,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"8":800},dayRates:[800],weekRates:[],priceTBD:false,ownerName:"Юрий Колмаков",ownerPhone:"+382 67 888 555",ownerWA:true,ownerTG:null,ownerNote:"150/час доп: +382 67 500 132",feats:[],comments:"150/час"},
+{id:49,name:"Bald Eagles (FP Helia 44)",model:"Fountaine Pajot Helia 44",icon:"🪸",type:"Катамаран",marina:"Porto Novi",cabins:4,guests:10,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1000],weekRates:[],priceTBD:false,ownerName:"Александр Склянкин",ownerPhone:"+382 67 119 469",ownerWA:true,ownerTG:null,ownerNote:"Юля: +382 67 131 038",feats:[],comments:""},
+{id:50,name:"Afuka (Prout 38)",model:"Prout 38",icon:"🪸",type:"Катамаран",marina:"Tivat",cabins:1,guests:8,fuel:"yes",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Май",hourly4:250,hourly6:350,hourly8:450},{label:"Июнь",hourly4:300,hourly6:400,hourly8:500},{label:"Июль-Авг",hourly4:350,hourly6:450,hourly8:550}],hourPrices:{"4":300,"6":400,"8":500},dayRates:[550],weekRates:[],priceTBD:false,ownerName:"Анастасия",ownerPhone:"+7 903 129 0960",ownerWA:true,ownerTG:null,ownerNote:"Net price",feats:[],comments:"Сезонные почасовые"},
+{id:51,name:"Judo (FP Isla 40)",model:"Fountaine Pajot Isla 40",icon:"🪸",type:"Катамаран",marina:"Tivat",cabins:4,guests:9,fuel:"yes",commission:150,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[750],weekRates:[],priceTBD:false,ownerName:"Кристина",ownerPhone:"+90 538 245 35 99",ownerWA:true,ownerTG:null,ownerNote:"Тур выходного дня 1500",feats:["Тур выходного дня 1500"],comments:"Net 600"},
+{id:52,name:"Bali Catspace 41 (Patricia)",model:"Bali Catspace 41",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:4,guests:12,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Май",day:890},{label:"31.05-13.06",day:1090},{label:"14.06-27.06",day:1190}],hourPrices:{},dayRates:[890,1090,1190],weekRates:[],priceTBD:true,ownerName:"Patricia Efremova",ownerPhone:"+7 925 332 1228",ownerWA:false,ownerTG:"Telegram",ownerNote:"Жду инфу",feats:[],comments:"Цены частично"},
+{id:53,name:"Bali Catspace Olga",model:"Bali CatSpace",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:3,guests:12,fuel:"yes",commission:275,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1375],weekRates:[],priceTBD:false,ownerName:"Роман",ownerPhone:"+382 69 376 180",ownerWA:true,ownerTG:"@RomanCatamaran",ownerNote:"@RomanCatamaran",feats:[],comments:""},
+{id:54,name:"Bali Catspace 2024",model:"Bali Catspace 2024",icon:"🪸",type:"Катамаран",marina:"Tivat",cabins:0,guests:15,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Апрель",day:490},{label:"Май",day:690},{label:"31.05-13.06",day:890},{label:"14.06-27.06",day:990},{label:"28.06-11.07",day:1290},{label:"12.07-24.07",day:1390},{label:"25.08-14.09",day:1090},{label:"Сентябрь",day:990},{label:"Октябрь",day:690}],hourPrices:{},dayRates:[490,990,1390],weekRates:[],priceTBD:false,ownerName:"boatsmontenegro",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"До 15 чел 75/чел",feats:[],comments:""},
+{id:55,name:"Leopard 40 Derya",model:"Leopard 40",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"no",commission:0,commissionType:"net",priceMode:"seasonal_custom",seasonPrices:[{label:"Май/Июнь/Сент",day:750},{label:"Июль/Август",day:850}],hourPrices:{},dayRates:[750,850],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"",feats:[],comments:"Наша цена ~950"},
+{id:56,name:"Lyubushka (Lagoon 42)",model:"Lagoon 42",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"yes",commission:20,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"01.01-25.04",week:1500},{label:"25.04-23.05",week:1800},{label:"23.05-20.06",week:2000},{label:"20.06-22.08",week:2300},{label:"22.08-19.09",week:2000},{label:"19.09-17.10",week:1800},{label:"17.10-31.12",week:1500}],hourPrices:{},dayRates:[],weekRates:[1500,2000,2300],priceTBD:false,ownerName:"Ярослава",ownerPhone:"+382 69 780 930",ownerWA:true,ownerTG:null,ownerNote:"20% комиссии в цене",feats:["20% вкл."],comments:"Недельная 2026"},
+{id:57,name:"SV Tatiana (Lagoon 46)",model:"Lagoon 46",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:4,guests:10,fuel:"yes",commission:0,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"01.01-25.04",week:1600},{label:"25.04-23.05",week:2000},{label:"23.05-20.06",week:2200},{label:"20.06-22.08",week:2500},{label:"22.08-17.10",week:2000},{label:"17.10-31.12",week:1600}],hourPrices:{},dayRates:[],weekRates:[1600,2200,2500],priceTBD:false,ownerName:"SVP Charter",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Weekly 2026",feats:[],comments:""},
+{id:58,name:"Tahiti (Big Catamaran)",model:"Big Catamaran",icon:"🪸",type:"Катамаран",marina:"Tivat (Solila)",cabins:0,guests:96,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 69 140 400",ownerWA:true,ownerTG:null,ownerNote:"650/час",feats:[],comments:"650/час до 96 чел"},
+{id:59,name:"Leopard 39 Musto",model:"Leopard 39",icon:"🪸",type:"Катамаран",marina:"Porto Montenegro",cabins:4,guests:8,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[],weekRates:[],priceTBD:true,ownerName:"Musto",ownerPhone:"+382 68 792 800",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"Цена уточняется"},
+{id:60,name:"Bettina 700",model:"Betina 700",icon:"🚤",type:"Катер",marina:"Budva",cabins:0,guests:8,fuel:"yes",commission:100,commissionType:"net",priceMode:"fixed",hourPrices:{"4":300,"6":450,"8":600},dayRates:[600],weekRates:[],priceTBD:false,ownerName:"Boris",ownerPhone:"+382 69 920 507",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"4ч=300 6ч=450 8ч=600"},
+{id:61,name:"Silver 555",model:"Silver 555",icon:"🚤",type:"Катер",marina:"Perast",cabins:0,guests:4,fuel:"yes",commission:25,commissionType:"incl",priceMode:"fixed",hourPrices:{"4":500,"6":750,"8":1000},dayRates:[1000],weekRates:[],priceTBD:false,ownerName:"Mladen",ownerPhone:"+382 69 565 193",ownerWA:true,ownerTG:null,ownerNote:"Net 100/ч zmukson@ymail.com",feats:[],comments:""},
+{id:62,name:"Don Amon Lola",model:"Don Amon",icon:"🚤",type:"Катер",marina:"Perast",cabins:0,guests:10,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"3":550,"4":600,"6":800,"8":1000},dayRates:[],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 67 020 929",ownerWA:true,ownerTG:null,ownerNote:"Со 2ч топл не вкл",feats:["Свадьбы: топл.вкл."],comments:""},
+{id:63,name:"Riviera (Primeru 715)",model:"Primeru 715",icon:"🚤",type:"Катер",marina:"Budva",cabins:0,guests:7,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[650],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 68 900 006",ownerWA:true,ownerTG:null,ownerNote:"90/ч или 650/день",feats:["Топливо вкл."],comments:""},
+{id:64,name:"Bonaccia (Cranchi 33)",model:"Cranchi 33",icon:"🚤",type:"Катер",marina:"Porto Novi",cabins:1,guests:8,fuel:"no",commission:200,commissionType:"net",priceMode:"fixed",hourPrices:{"4":600,"8":800},dayRates:[1000],weekRates:[],priceTBD:false,ownerName:"Bojan",ownerPhone:"+382 63 222 177",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:65,name:"Vintage 31",model:"Vintage 31 9.44m",icon:"🚤",type:"Катер",marina:"Porto Novi",cabins:0,guests:12,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"4":1000,"8":1600},dayRates:[1600],weekRates:[],priceTBD:false,ownerName:"Danijela (adriaticboat)",ownerPhone:"+382 69 080 907",ownerWA:true,ownerTG:null,ownerNote:"Skipper топливо VAT вкл.",feats:["Skipper вкл.","Топливо вкл.","VAT вкл."],comments:""},
+{id:66,name:"Ranieri Next 240SH",model:"Ranieri Next 240SH",icon:"🚤",type:"Катер",marina:"Porto Novi",cabins:0,guests:9,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"4":665,"8":1115},dayRates:[1115],weekRates:[],priceTBD:false,ownerName:"Danijela (adriaticboat)",ownerPhone:"+382 69 080 907",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:67,name:"Ranieri Voyager 23S",model:"Ranieri Voyager 23S",icon:"🚤",type:"Катер",marina:"Porto Novi",cabins:0,guests:8,fuel:"yes",commission:0,commissionType:"incl",priceMode:"fixed",hourPrices:{"4":540,"8":940},dayRates:[940],weekRates:[],priceTBD:false,ownerName:"Danijela (adriaticboat)",ownerPhone:"+382 69 080 907",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:68,name:"Mr Charlie",model:"Катер",icon:"🚤",type:"Катер",marina:"Kotor",cabins:0,guests:14,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1600],weekRates:[],priceTBD:false,ownerName:"limitlessboattours",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Найти от кого яхта",feats:[],comments:""},
+{id:69,name:"Fracraft Negroni",model:"Fracraft",icon:"🚤",type:"Катер",marina:"Porto Montenegro",cabins:0,guests:12,fuel:"yes",commission:300,commissionType:"net",priceMode:"fixed",hourPrices:{"4":650,"8":1100},dayRates:[1100],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 69 183 544",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:""},
+{id:70,name:"Bavaria S35",model:"Bavaria S35 hardtop",icon:"🚤",type:"Катер",marina:"Ulcinj",cabins:2,guests:6,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[1500],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 69 581 820",ownerWA:true,ownerTG:null,ownerNote:"125-150/ч с 10.06 по 20.09",feats:[],comments:""},
+{id:71,name:"Riana (Гулет)",model:"Гулет",icon:"🛳",type:"Гулет",marina:"Porto Montenegro",cabins:5,guests:10,fuel:"no",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{},dayRates:[],weekRates:[10000],priceTBD:false,ownerName:"уточнить",ownerPhone:"+382 67 313 813",ownerWA:true,ownerTG:null,ownerNote:"",feats:[],comments:"10000/неделя"},
+{id:72,name:"KaptanSevket (Гулет)",model:"Гулет 2003/refit 2023",icon:"🛳",type:"Гулет",marina:"Porto Montenegro",cabins:6,guests:12,fuel:"no",commission:0,commissionType:"incl",priceMode:"seasonal_custom",seasonPrices:[{label:"01.01-01.06",week:24000},{label:"01.06-01.07",week:26400},{label:"01.07-01.09",week:27600},{label:"01.09-01.01.27",week:26400}],hourPrices:{},dayRates:[4900],weekRates:[24000,26400,27600],priceTBD:false,ownerName:"Dejan Sailing Adriatic",ownerPhone:"+382 69 333 006",ownerWA:true,ownerTG:null,ownerNote:"Экипаж полупансион вкл.",feats:["Экипаж вкл.","Полупансион вкл."],comments:"~4900/день"},
+{id:73,name:"Jeanneau Marlin 6",model:"Jeanneau Marlin 6",icon:"🎣",type:"Рыбалка",marina:"Lustica",cabins:0,guests:4,fuel:"yes",commission:50,commissionType:"incl",priceMode:"fixed",hourPrices:{"4":400},dayRates:[400],weekRates:[],priceTBD:false,ownerName:"Виталий",ownerPhone:"+382 67 144 501",ownerWA:true,ownerTG:null,ownerNote:"4 часа прогулка",feats:["Рыболовное снаряжение"],comments:""},
+];
+let bookings=[{id:1,yachtId:0,yacht:"Marea",client:"Анна К.",contact:"@anna_k",dateFrom:"2026-07-10",dateTo:"2026-07-10",status:"booked",total:2400,comm:300,note:"4 часа 8 гостей"},{id:2,yachtId:1,yacht:"Abacus 70",client:"Михаил",contact:"+7 999 123 45 67",dateFrom:"2026-07-15",dateTo:"2026-07-17",status:"pending",total:6000,comm:600,note:"Ждём подтверждения"},{id:3,yachtId:17,yacht:"Azimut 98",client:"Корпоратив",contact:"@corp",dateFrom:"2026-08-01",dateTo:"2026-08-01",status:"working",total:9000,comm:1200,note:"Уточняем детали"}];
+let nextBookingId=4,crmFilter='all',calendarData={},calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),calYachtId=0,selectedDay=null;
+function getDisplayPrice(y){if(y.priceTBD)return null;if(y.priceMode==='seasonal_custom'){const sp=y.seasonPrices;if(!sp||!sp.length)return null;const last=sp[sp.length-1];return last.day||last.week||last.hourly8||last.hourly4||null;}if(y.priceMode==='fixed'){if(y.dayRates&&y.dayRates.length)return y.dayRates[0];if(y.weekRates&&y.weekRates.length)return y.weekRates[0];const hp=y.hourPrices;if(hp){const v=hp["8"]||hp["6"]||hp["4"]||hp["12"]||hp["3"];if(v)return v;}}return null;}
+function renderCard(y){
+  const init=(y.ownerName||'?').split(/[\s,]/)[0].slice(0,2).toUpperCase();
+  const fb=y.fuel==='yes'?'<span class="badge bg">⛽ Вкл.</span>':y.fuel==='no'?'<span class="badge bb">⛽ Не вкл.</span>':'<span class="badge bgo">⛽ Extra</span>';
+  const tb=y.priceTBD?'<span class="badge br">Цена уточн.</span>':'';
+  let pb='';
+  if(!y.priceTBD){
+    const hk=Object.keys(y.hourPrices||{}).filter(k=>y.hourPrices[k]);
+    if(hk.length)pb+=`<div class="price-block"><div class="pb-title">Почасово</div><div class="price-grid">${hk.map(k=>`<div class="pg-item"><div class="pg-dur">${k} часов</div><div class="pg-price">${y.hourPrices[k].toLocaleString()}€</div></div>`).join('')}</div></div>`;
+    if(y.priceMode==='seasonal_custom'&&y.seasonPrices){
+      const hd=y.seasonPrices.some(s=>s.day||s.week);
+      const hh=y.seasonPrices.some(s=>s.hourly4);
+      if(hd)pb+=`<div class="price-block"><div class="pb-title">Сезонные цены</div><table class="season-table"><thead><tr><th>Период</th><th>День/Нед.</th><th>Примечание</th></tr></thead><tbody>${y.seasonPrices.map(s=>`<tr><td>${s.label}</td><td>${(s.day||s.week||0).toLocaleString()}€</td><td style="color:var(--text3);font-size:11px">${s.note||''}</td></tr>`).join('')}</tbody></table></div>`;
+      if(hh)pb+=`<div class="price-block"><div class="pb-title">Почасовые по сезону</div><table class="season-table"><thead><tr><th>Период</th><th>4ч</th><th>6ч</th><th>8ч</th></tr></thead><tbody>${y.seasonPrices.map(s=>`<tr><td>${s.label}</td><td>${s.hourly4||'—'}€</td><td>${s.hourly6||'—'}€</td><td>${s.hourly8||'—'}€</td></tr>`).join('')}</tbody></table></div>`;
+    }else if(y.priceMode==='fixed'){const it=[];if(y.dayRates&&y.dayRates[0])it.push({d:'1 день',p:y.dayRates[0]});if(y.weekRates&&y.weekRates[0])it.push({d:'1 неделя',p:y.weekRates[0]});if(it.length)pb+=`<div class="price-block"><div class="pb-title">Цены</div><div class="price-grid">${it.map(i=>`<div class="pg-item"><div class="pg-dur">${i.d}</div><div class="pg-price">${i.p.toLocaleString()}€</div></div>`).join('')}</div></div>`;}
+    if(y.commission&&y.commissionType==='net')pb+=`<div class="comm-row"><span class="cr-l">💰 Моя комиссия (net)</span><span class="cr-v">+${y.commission}€</span></div>`;
+    else if(y.commission&&y.commissionType==='incl')pb+=`<div class="comm-row"><span class="cr-l">💰 Комиссия (в цене)</span><span class="cr-v">${y.commission}${typeof y.commission==='number'&&y.commission>50?'€':'%'}</span></div>`;
+  }else{pb='<div class="tbd-price">⚠️ Цена уточняется</div>';}
+  const fh=y.feats&&y.feats.length?`<div class="feats">${y.feats.map(f=>`<span class="ft">${f}</span>`).join('')}</div>`:'';
+  const ch=y.comments?`<div class="comments">💬 ${y.comments}</div>`:'';
+  return `<div class="card"><div class="yc-hdr"><div class="yc-icon">${y.icon}</div><div class="yc-title"><div class="yc-name">${y.name}</div><div class="yc-sub">${y.type} · ${y.marina}${y.cabins?' · '+y.cabins+' кают':''} · до ${y.guests} чел. <span style="color:var(--text3);font-size:10px">· ${y.model}</span></div></div><div class="badges">${fb}${tb}</div></div>${pb}${fh}${ch}<div class="owner-row"><div class="av">${init}</div><div class="ow-info"><div class="ow-name">${y.ownerName}</div><div class="ow-phone">${y.ownerPhone}</div>${y.ownerNote?`<div class="ow-note">💡 ${y.ownerNote}</div>`:''}</div><div class="cbtns">${y.ownerWA?`<button class="cbtn wa" onclick="openWA('${y.ownerPhone}','${y.name}')">📱 WA</button>`:''} ${y.ownerTG?`<button class="cbtn tg" onclick="openTG('${y.ownerTG}')">✈️ TG</button>`:''} ${y.ownerPhone&&y.ownerPhone!=='—'?`<button class="cbtn" onclick="copyTxt('${y.ownerPhone}')">📋</button>`:''} <button class="cbtn" style="color:var(--bright);border-color:rgba(91,184,232,.35)" onclick="openCalForYacht(${y.id})">📅</button></div></div></div>`;
+}
+function doSearch(){const tp=document.getElementById('fType').value,mn=document.getElementById('fMarina').value,gs=parseInt(document.getElementById('fGuests').value)||0,cb=parseInt(document.getElementById('fCabins').value)||0,bg=parseInt(document.getElementById('fBudget').value)||999999,fl=document.getElementById('fFuel').value;let res=YACHTS.filter(y=>{if(tp&&y.type!==tp)return false;if(mn&&!y.marina.toLowerCase().includes(mn.toLowerCase()))return false;if(gs&&(y.guests||0)<gs)return false;if(cb&&(y.cabins||0)<cb)return false;if(fl&&y.fuel!==fl)return false;const dp=getDisplayPrice(y);if(dp&&dp>bg)return false;return true;}).sort((a,b)=>(getDisplayPrice(a)||0)-(getDisplayPrice(b)||0));document.getElementById('searchMeta').textContent=res.length?`Найдено: ${res.length} яхт · сортировка по цене`:'';document.getElementById('searchResults').innerHTML=res.length?res.map(y=>renderCard(y)).join(''):'<div class="empty">Ничего не найдено</div>';}
+function renderCatalog(){document.getElementById('catalogList').innerHTML=YACHTS.map(y=>renderCard(y)).join('');document.getElementById('catalogCount').textContent=`(${YACHTS.length})`;}
+function renderOwners(){const gr={};YACHTS.forEach(y=>{const k=y.ownerName||'?';if(!gr[k])gr[k]={name:k,phone:y.ownerPhone,wa:y.ownerWA,tg:y.ownerTG,note:y.ownerNote,yachts:[]};gr[k].yachts.push(y);});document.getElementById('ownersList').innerHTML=Object.values(gr).map(o=>{const in2=(o.name||'?').split(/[\s,]/)[0].slice(0,2).toUpperCase();return`<div class="oc"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av" style="width:42px;height:42px;font-size:14px">${in2}</div><div><div style="font-size:14px;font-weight:500;color:var(--text)">${o.name}</div><div style="font-size:11px;color:var(--text2);margin-top:1px">${o.yachts.length} яхт · ${o.phone}</div></div></div>${o.note?`<div class="oc-note">💡 ${o.note}</div>`:''}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${o.yachts.map(y=>`<span class="ypill">${y.icon} ${y.name}</span>`).join('')}</div><div class="cbtns">${o.wa?`<button class="cbtn wa" onclick="openWA('${o.phone}','')">📱 WhatsApp</button>`:''} ${o.tg?`<button class="cbtn tg" onclick="openTG('${o.tg}')">✈️ Telegram</button>`:''} ${o.phone&&o.phone!=='—'?`<button class="cbtn" onclick="copyTxt('${o.phone}')">📋 Скопировать</button>`:''}</div></div>`;}).join('');}
+function populateSelects(){const op=YACHTS.map((y,i)=>`<option value="${i}">${y.name}</option>`).join('');document.getElementById('tYacht').innerHTML=op;document.getElementById('bYacht').innerHTML=op;}
+function renderTariff(){const yi=parseInt(document.getElementById('tYacht').value),y=YACHTS[yi];if(y.priceMode==='seasonal_custom'){const hd=y.seasonPrices&&y.seasonPrices.some(s=>s.day||s.week),hh=y.seasonPrices&&y.seasonPrices.some(s=>s.hourly4);let html=`<thead><tr><th>Период</th>${hh?'<th>4ч</th><th>6ч</th><th>8ч</th>':''}${hd?'<th>День/Нед.</th>':''}</tr></thead><tbody>`;(y.seasonPrices||[]).forEach(s=>{html+=`<tr><td style="font-weight:500">${s.label}</td>${hh?`<td class="tp">${s.hourly4||'—'}€</td><td class="tp">${s.hourly6||'—'}€</td><td class="tp">${s.hourly8||'—'}€</td>`:''}${hd?`<td class="tp">${(s.day||s.week||0).toLocaleString()}€</td>`:''}</tr>`;});html+='</tbody>';document.getElementById('tariffTable').innerHTML=html;return;}let html='<thead><tr><th>Месяц</th><th>Сезон</th><th>4ч</th><th>6ч</th><th>8ч</th><th>12ч</th><th>1 день</th><th>1 нед.</th></tr></thead><tbody>';MONTHS.forEach((m,mi)=>{const s=season(mi),mult=SMULT[s],dc={high:'dh',mid:'dm',low:'dl'}[s],hp=y.hourPrices||{};const cell=(v,b)=>v?`<td class="tp${b?' tb':''}">${Math.round(v*mult).toLocaleString()}€</td>`:'<td style="color:var(--text3)">—</td>';const day=y.dayRates&&y.dayRates[0]?Math.round(y.dayRates[0]*mult):null,wk=y.weekRates&&y.weekRates[0]?Math.round(y.weekRates[0]*mult):null;html+=`<tr><td style="font-weight:500">${m}</td><td><span class="sdot ${dc}"></span>${SLBL[s]}</td>${cell(hp["4"],s==='low')}${cell(hp["6"],s==='low')}${cell(hp["8"],s==='low')}${cell(hp["12"],s==='low')}<td class="tp${s==='low'?' tb':''}">${day?day.toLocaleString()+'€':'—'}</td><td class="tp${s==='low'?' tb':''}">${wk?wk.toLocaleString()+'€':'—'}</td></tr>`;});html+='</tbody>';document.getElementById('tariffTable').innerHTML=html;}
+function renderCRM(){const list=crmFilter==='all'?bookings:bookings.filter(b=>b.status===crmFilter);const sorted=[...list].sort((a,b)=>new Date(a.dateFrom)-new Date(b.dateFrom));if(!sorted.length){document.getElementById('crmList').innerHTML='<div class="empty">Нет записей. Добавь первую бронь!</div>';return;}document.getElementById('crmList').innerHTML=sorted.map(b=>{const sc={booked:'sb-booked',pending:'sb-pending',working:'sb-working'}[b.status]||'sb-working',st={booked:'✅ Подтверждено',pending:'⏳ Жду ответа',working:'🔄 В работе'}[b.status];const d1=new Date(b.dateFrom+'T12:00:00'),d2=new Date(b.dateTo+'T12:00:00'),ds=b.dateFrom===b.dateTo?`${d1.getDate()} ${MONTHS_GEN[d1.getMonth()]}`:`${d1.getDate()} ${MONTHS_GEN[d1.getMonth()]} — ${d2.getDate()} ${MONTHS_GEN[d2.getMonth()]}`;return`<div class="booking-card"><div class="booking-status ${b.status}"></div><div class="booking-info"><div class="booking-yacht">${b.yacht}</div><div class="booking-client">👤 ${b.client} · ${b.contact}</div><div class="booking-date">📅 ${ds}</div>${b.note?`<div class="booking-meta">💬 ${b.note}</div>`:''} ${b.total?`<div class="booking-meta" style="margin-top:5px">💰 ${b.total.toLocaleString()}€ <span style="color:var(--orange);font-weight:500">· комиссия ${b.comm.toLocaleString()}€</span></div>`:''}</div><div class="booking-actions"><span class="status-badge ${sc}">${st}</span><button class="act-btn" onclick="editBooking(${b.id})" style="margin-top:5px">✏️</button><button class="act-btn" onclick="deleteBooking(${b.id})" style="color:var(--terra)">🗑</button></div></div>`;}).join('');}
+function filterCRM(f,el){crmFilter=f;document.querySelectorAll('#view-crm .ycs-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderCRM();}
+function openAddBooking(){document.getElementById('bookingModalTitle').textContent='Новая бронь';['bClient','bContact','bNote'].forEach(id=>document.getElementById(id).value='');['bTotal','bComm','bDateFrom','bDateTo'].forEach(id=>document.getElementById(id).value='');document.getElementById('bStatus').value='working';document.getElementById('bYacht').value='0';document.getElementById('bookingModal')._editId=null;document.getElementById('bookingModal').classList.add('open');}
+function editBooking(id){const b=bookings.find(x=>x.id===id);if(!b)return;document.getElementById('bookingModalTitle').textContent='Редактировать';document.getElementById('bYacht').value=b.yachtId;document.getElementById('bClient').value=b.client;document.getElementById('bContact').value=b.contact;document.getElementById('bDateFrom').value=b.dateFrom;document.getElementById('bDateTo').value=b.dateTo;document.getElementById('bStatus').value=b.status;document.getElementById('bTotal').value=b.total||'';document.getElementById('bComm').value=b.comm||'';document.getElementById('bNote').value=b.note||'';document.getElementById('bookingModal')._editId=id;document.getElementById('bookingModal').classList.add('open');}
+function saveBooking(){const yi=parseInt(document.getElementById('bYacht').value);const b={yachtId:yi,yacht:YACHTS[yi].name,client:document.getElementById('bClient').value.trim()||'—',contact:document.getElementById('bContact').value.trim()||'—',dateFrom:document.getElementById('bDateFrom').value||new Date().toISOString().split('T')[0],dateTo:document.getElementById('bDateTo').value||document.getElementById('bDateFrom').value||new Date().toISOString().split('T')[0],status:document.getElementById('bStatus').value,total:parseInt(document.getElementById('bTotal').value)||0,comm:parseInt(document.getElementById('bComm').value)||0,note:document.getElementById('bNote').value.trim()};const eid=document.getElementById('bookingModal')._editId;if(eid){const idx=bookings.findIndex(x=>x.id===eid);if(idx>=0)bookings[idx]={...bookings[idx],...b};}else{b.id=nextBookingId++;bookings.push(b);}closeModal('bookingModal');renderCRM();showToast('Сохранено!');}
+function deleteBooking(id){if(!confirm('Удалить?'))return;bookings=bookings.filter(b=>b.id!==id);renderCRM();showToast('Удалено');}
+function buildCalYachtPills(){document.getElementById('calYachtPills').innerHTML=YACHTS.map(y=>`<div class="ycs-pill ${y.id===calYachtId?'active':''}" onclick="selectCalYacht(${y.id},this)">${y.icon} ${y.name}</div>`).join('');}
+function selectCalYacht(id,el){calYachtId=id;document.querySelectorAll('#calYachtPills .ycs-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderCalendar();}
+function openCalForYacht(id){showView('calendar');calYachtId=id;buildCalYachtPills();renderCalendar();}
+function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function calKey(date){return calYachtId+'_'+date;}
+function renderCalendar(){document.getElementById('calMonthLabel').textContent=MONTHS[calMonth]+' '+calYear;const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate(),today=new Date(),ts=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;const dn=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let html=dn.map(d=>`<div class="cal-day-name">${d}</div>`).join('');const so=(fd+6)%7;for(let i=0;i<so;i++)html+=`<div class="cal-day empty"></div>`;for(let d=1;d<=dim;d++){const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,st=calendarData[calKey(ds)]||null,it=ds===ts;const ic={booked:'📌',pending:'⏳',unavail:'🚫',avail:''}[st]||'';html+=`<div class="${['cal-day',st||'',it&&!st?'today':''].filter(Boolean).join(' ')}" onclick="openDayModal('${ds}')">${d}${ic?`<span style="font-size:8px;display:block;line-height:1">${ic}</span>`:''}</div>`;}document.getElementById('calGrid').innerHTML=html;}
+function openDayModal(date){selectedDay=date;const d=new Date(date+'T12:00:00');document.getElementById('dayModalTitle').textContent=`${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`;document.getElementById('dayModal').classList.add('open');}
+function setDayStatus(status){if(status===null){delete calendarData[calKey(selectedDay)];}else{calendarData[calKey(selectedDay)]=status;}closeModal('dayModal');renderCalendar();}
+function openWA(phone,yacht){const n=phone.replace(/[\s\-\(\)]/g,'').replace('+','');if(!n||n==='')return;const msg=yacht?`Привет! Хочу уточнить наличие яхты ${yacht} — есть клиент.`:'';window.open('https://wa.me/'+n+(msg?'?text='+encodeURIComponent(msg):''),'_blank');}
+function openTG(handle){if(!handle)return;window.open('https://t.me/'+handle.replace('@',''),'_blank');}
+function copyTxt(t){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});showToast('Скопировано: '+t);}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showView(v){document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.ntab').forEach(el=>el.classList.remove('active'));document.getElementById('view-'+v).classList.add('active');document.getElementById('nt-'+v).classList.add('active');if(v==='catalog')renderCatalog();if(v==='owners')renderOwners();if(v==='tariff')renderTariff();if(v==='crm')renderCRM();if(v==='calendar'){buildCalYachtPills();renderCalendar();}}
+populateSelects();renderCRM();renderCatalog();
+</script>
+</body>
+</html>
