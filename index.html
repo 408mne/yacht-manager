@@ -288,14 +288,18 @@ tbody tr:hover td{background:rgba(91,184,232,0.07)}
 </style>
 </head>
 <body>
-<nav class="nav">
-  <div class="logo">MyYacht<span>Manager</span></div>
-  <button class="ntab active" onclick="showView('search')" id="nt-search">🔍 Поиск</button>
-  <button class="ntab" onclick="showView('crm')" id="nt-crm">📋 Брони</button>
-  <button class="ntab" onclick="showView('calendar')" id="nt-calendar">📅 Календарь</button>
-  <button class="ntab" onclick="showView('catalog')" id="nt-catalog">⛵ Все яхты</button>
-  <button class="ntab" onclick="showView('owners')" id="nt-owners">👤 Владельцы</button>
-  <button class="ntab" onclick="showView('tariff')" id="nt-tariff">📊 Тарифы</button>
+<nav class="nav" style="flex-direction:column;align-items:stretch;padding:0">
+  <div style="display:flex;align-items:center;padding:0 16px;border-bottom:1px solid rgba(168,216,240,0.15)">
+    <div class="logo">MyYacht<span>Manager</span></div>
+  </div>
+  <div style="display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px">
+    <button class="ntab active" onclick="showView('search')" id="nt-search">🔍 Поиск</button>
+    <button class="ntab" onclick="showView('crm')" id="nt-crm">📋 Брони</button>
+    <button class="ntab" onclick="showView('calendar')" id="nt-calendar">📅 Календарь</button>
+    <button class="ntab" onclick="showView('catalog')" id="nt-catalog">⛵ Все яхты</button>
+    <button class="ntab" onclick="showView('owners')" id="nt-owners">👤 Владельцы</button>
+    <button class="ntab" onclick="showView('tariff')" id="nt-tariff">📊 Тарифы</button>
+  </div>
 </nav>
 <div class="main">
 <div class="view active" id="view-search">
@@ -346,6 +350,22 @@ tbody tr:hover td{background:rgba(91,184,232,0.07)}
 </div>
 <div class="view" id="view-catalog">
   <div class="sec-hdr"><div><div class="sec-title">Все яхты <span id="catalogCount" style="font-size:15px;color:var(--text3)"></span></div><div class="sec-sub">Полная база — контакты, цены, комиссия</div></div></div>
+  <div style="background:linear-gradient(145deg,rgba(255,255,255,0.78),rgba(220,238,254,0.65));backdrop-filter:blur(20px);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,0.85);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input type="text" id="catalogSearch" placeholder="🔍 Поиск по названию, типу, марине..." oninput="filterCatalog()" style="flex:1;min-width:200px;background:rgba(255,255,255,0.65);border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--text);font-size:13px;padding:8px 12px;font-family:'DM Sans',sans-serif;outline:none;backdrop-filter:blur(8px)">
+    <select id="catalogType" onchange="filterCatalog()" style="background:rgba(255,255,255,0.65);border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--text);font-size:13px;padding:8px 10px;font-family:'DM Sans',sans-serif;outline:none;backdrop-filter:blur(8px)">
+      <option value="">Все типы</option>
+      <option>Моторная</option><option>Парусная</option><option>Катамаран</option>
+      <option>Катер</option><option>Гулет</option><option>VIP / Суперяхта</option><option>Рыбалка</option>
+    </select>
+    <select id="catalogMarina" onchange="filterCatalog()" style="background:rgba(255,255,255,0.65);border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--text);font-size:13px;padding:8px 10px;font-family:'DM Sans',sans-serif;outline:none;backdrop-filter:blur(8px)">
+      <option value="">Все марины</option>
+      <option>Porto Montenegro</option><option>Porto Novi</option><option>Tivat</option>
+      <option>Budva</option><option>Kotor</option><option>HN</option><option>Bar</option>
+      <option>Lazure</option><option>Risan</option><option>Perast</option><option>Ulcinj</option>
+    </select>
+    <button onclick="clearCatalogFilters()" style="background:rgba(232,84,32,0.1);border:1px solid rgba(232,84,32,0.25);border-radius:var(--rs);color:var(--orange);font-size:12px;padding:8px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">✕ Сбросить</button>
+  </div>
+  <div class="rmeta" id="catalogMeta"></div>
   <div id="catalogList"></div>
 </div>
 <div class="view" id="view-owners">
@@ -395,6 +415,23 @@ const MONTHS_GEN=['января','февраля','марта','апреля','�
 function season(m){if(m===6||m===7)return'high';if(m===4||m===5||m===8)return'mid';return'low';}
 const SMULT={high:1.0,mid:0.75,low:0.5};
 const SLBL={high:'▲ Высокий',mid:'◆ Средний',low:'▼ Низкий'};
+const YACHT_PHOTOS={
+  "Marea":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781358115/1a_xyaykh.jpg",
+  "Abacus 70":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781356835/1a_fkuoki.jpg",
+  "Azimut Grande 26M":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355537/1a_gzneuo.webp",
+  "Azimut 98 Leonardo":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355543/1a_vnosuj.webp",
+  "Julia S (Azimut 98)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355543/1a_vnosuj.webp",
+  "Onesta (Cranchi 44 HT)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355544/1a_nn9tme.jpg",
+  "Cranchi 44 (клиент)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355544/1a_nn9tme.jpg",
+  "Timerkhan (Cranchi Z35)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355550/1a_hans7t.webp",
+  "Cranchi Z35 (клиент)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355550/1a_hans7t.webp",
+  "Dominator 68S":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355551/1a_mgawyw.jpg",
+  "Galeon 445 Fly":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355565/1a_nzwkcj.jpg",
+  "KeyLargo 36":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781356859/1a_bvmxls.jpg",
+  "Mirage IV (Princess 40M)":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355584/1a_thsx2l.webp",
+  "Princess 32M":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355587/1a_fz4eda.jpg",
+  "Sunseeker 95 R":"https://res.cloudinary.com/dfz5wxjur/image/upload/v1781355584/1a_thsx2l.webp",
+};
 const YACHTS=[
 {id:0,name:"Marea",model:"PR Marine 18m",icon:"⚡",type:"Моторная",marina:"Tivat",cabins:4,guests:16,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"4":2200,"6":2400,"8":2400,"12":3000},dayRates:[3500],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Топливо включено. Обновлена 2026.",feats:["Барбекю","SUP","Каяк","Топливо вкл."],comments:"4ч=2200 6ч=2400 8ч=2400 12ч=3000 день=3500"},
 {id:1,name:"Abacus 70",model:"PR Marine 70ft",icon:"⚡",type:"Моторная",marina:"Porto Montenegro",cabins:4,guests:16,fuel:"yes",commission:0,commissionType:"net",priceMode:"fixed",hourPrices:{"4":2200,"6":2400,"8":2600,"12":3000},dayRates:[3900],weekRates:[],priceTBD:false,ownerName:"уточнить",ownerPhone:"—",ownerWA:false,ownerTG:null,ownerNote:"Skipper и deckhand включены",feats:["Skipper","Deckhand"],comments:""},
@@ -493,10 +530,34 @@ function renderCard(y){
   }else{pb='<div class="tbd-price">⚠️ Цена уточняется</div>';}
   const fh=y.feats&&y.feats.length?`<div class="feats">${y.feats.map(f=>`<span class="ft">${f}</span>`).join('')}</div>`:'';
   const ch=y.comments?`<div class="comments">💬 ${y.comments}</div>`:'';
-  return `<div class="card"><div class="yc-hdr"><div class="yc-icon">${y.icon}</div><div class="yc-title"><div class="yc-name">${y.name}</div><div class="yc-sub">${y.type} · ${y.marina}${y.cabins?' · '+y.cabins+' кают':''} · до ${y.guests} чел. <span style="color:var(--text3);font-size:10px">· ${y.model}</span></div></div><div class="badges">${fb}${tb}</div></div>${pb}${fh}${ch}<div class="owner-row"><div class="av">${init}</div><div class="ow-info"><div class="ow-name">${y.ownerName}</div><div class="ow-phone">${y.ownerPhone}</div>${y.ownerNote?`<div class="ow-note">💡 ${y.ownerNote}</div>`:''}</div><div class="cbtns">${y.ownerWA?`<button class="cbtn wa" onclick="openWA('${y.ownerPhone}','${y.name}')">📱 WA</button>`:''} ${y.ownerTG?`<button class="cbtn tg" onclick="openTG('${y.ownerTG}')">✈️ TG</button>`:''} ${y.ownerPhone&&y.ownerPhone!=='—'?`<button class="cbtn" onclick="copyTxt('${y.ownerPhone}')">📋</button>`:''} <button class="cbtn" style="color:var(--bright);border-color:rgba(91,184,232,.35)" onclick="openCalForYacht(${y.id})">📅</button></div></div></div>`;
+  const photo=YACHT_PHOTOS[y.name]||null;
+  const photoHtml=photo
+    ?`<div style="width:100%;height:140px;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;overflow:hidden;margin:-18px -18px 14px -18px;flex-shrink:0"><img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy" alt="${y.name}"></div>`
+    :`<div style="width:100%;height:80px;border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;overflow:hidden;margin:-18px -18px 14px -18px;background:linear-gradient(135deg,rgba(26,58,110,0.15),rgba(91,184,232,0.2));display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0">${y.icon}</div>`;
+  return `<div class="card">${photoHtml}<div class="yc-hdr"><div class="yc-icon">${y.icon}</div><div class="yc-title"><div class="yc-name">${y.name}</div><div class="yc-sub">${y.type} · ${y.marina}${y.cabins?' · '+y.cabins+' кают':''} · до ${y.guests} чел. <span style="color:var(--text3);font-size:10px">· ${y.model}</span></div></div><div class="badges">${fb}${tb}</div></div>${pb}${fh}${ch}<div class="owner-row"><div class="av">${init}</div><div class="ow-info"><div class="ow-name">${y.ownerName}</div><div class="ow-phone">${y.ownerPhone}</div>${y.ownerNote?`<div class="ow-note">💡 ${y.ownerNote}</div>`:''}</div><div class="cbtns">${y.ownerWA?`<button class="cbtn wa" onclick="openWA('${y.ownerPhone}','${y.name}')">📱 WA</button>`:''} ${y.ownerTG?`<button class="cbtn tg" onclick="openTG('${y.ownerTG}')">✈️ TG</button>`:''} ${y.ownerPhone&&y.ownerPhone!=='—'?`<button class="cbtn" onclick="copyTxt('${y.ownerPhone}')">📋</button>`:''} <button class="cbtn" style="color:var(--bright);border-color:rgba(91,184,232,.35)" onclick="openCalForYacht(${y.id})">📅</button></div></div></div>`;
 }
 function doSearch(){const tp=document.getElementById('fType').value,mn=document.getElementById('fMarina').value,gs=parseInt(document.getElementById('fGuests').value)||0,cb=parseInt(document.getElementById('fCabins').value)||0,bg=parseInt(document.getElementById('fBudget').value)||999999,fl=document.getElementById('fFuel').value;let res=YACHTS.filter(y=>{if(tp&&y.type!==tp)return false;if(mn&&!y.marina.toLowerCase().includes(mn.toLowerCase()))return false;if(gs&&(y.guests||0)<gs)return false;if(cb&&(y.cabins||0)<cb)return false;if(fl&&y.fuel!==fl)return false;const dp=getDisplayPrice(y);if(dp&&dp>bg)return false;return true;}).sort((a,b)=>(getDisplayPrice(a)||0)-(getDisplayPrice(b)||0));document.getElementById('searchMeta').textContent=res.length?`Найдено: ${res.length} яхт · сортировка по цене`:'';document.getElementById('searchResults').innerHTML=res.length?res.map(y=>renderCard(y)).join(''):'<div class="empty">Ничего не найдено</div>';}
-function renderCatalog(){document.getElementById('catalogList').innerHTML=YACHTS.map(y=>renderCard(y)).join('');document.getElementById('catalogCount').textContent=`(${YACHTS.length})`;}
+function renderCatalog(){filterCatalog();}
+function filterCatalog(){
+  const q=(document.getElementById('catalogSearch')?.value||'').toLowerCase();
+  const tp=document.getElementById('catalogType')?.value||'';
+  const mn=document.getElementById('catalogMarina')?.value||'';
+  const res=YACHTS.filter(y=>{
+    if(tp&&y.type!==tp)return false;
+    if(mn&&!y.marina.toLowerCase().includes(mn.toLowerCase()))return false;
+    if(q&&!y.name.toLowerCase().includes(q)&&!y.type.toLowerCase().includes(q)&&!y.marina.toLowerCase().includes(q)&&!y.model.toLowerCase().includes(q))return false;
+    return true;
+  });
+  document.getElementById('catalogCount').textContent=`(${YACHTS.length})`;
+  document.getElementById('catalogMeta').textContent=res.length<YACHTS.length?`Показано: ${res.length} из ${YACHTS.length}`:'';
+  document.getElementById('catalogList').innerHTML=res.length?res.map(y=>renderCard(y)).join(''):'<div class="empty">Ничего не найдено</div>';
+}
+function clearCatalogFilters(){
+  document.getElementById('catalogSearch').value='';
+  document.getElementById('catalogType').value='';
+  document.getElementById('catalogMarina').value='';
+  filterCatalog();
+}
 function renderOwners(){const gr={};YACHTS.forEach(y=>{const k=y.ownerName||'?';if(!gr[k])gr[k]={name:k,phone:y.ownerPhone,wa:y.ownerWA,tg:y.ownerTG,note:y.ownerNote,yachts:[]};gr[k].yachts.push(y);});document.getElementById('ownersList').innerHTML=Object.values(gr).map(o=>{const in2=(o.name||'?').split(/[\s,]/)[0].slice(0,2).toUpperCase();return`<div class="oc"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="av" style="width:42px;height:42px;font-size:14px">${in2}</div><div><div style="font-size:14px;font-weight:500;color:var(--text)">${o.name}</div><div style="font-size:11px;color:var(--text2);margin-top:1px">${o.yachts.length} яхт · ${o.phone}</div></div></div>${o.note?`<div class="oc-note">💡 ${o.note}</div>`:''}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${o.yachts.map(y=>`<span class="ypill">${y.icon} ${y.name}</span>`).join('')}</div><div class="cbtns">${o.wa?`<button class="cbtn wa" onclick="openWA('${o.phone}','')">📱 WhatsApp</button>`:''} ${o.tg?`<button class="cbtn tg" onclick="openTG('${o.tg}')">✈️ Telegram</button>`:''} ${o.phone&&o.phone!=='—'?`<button class="cbtn" onclick="copyTxt('${o.phone}')">📋 Скопировать</button>`:''}</div></div>`;}).join('');}
 function populateSelects(){const op=YACHTS.map((y,i)=>`<option value="${i}">${y.name}</option>`).join('');document.getElementById('tYacht').innerHTML=op;document.getElementById('bYacht').innerHTML=op;}
 function renderTariff(){const yi=parseInt(document.getElementById('tYacht').value),y=YACHTS[yi];if(y.priceMode==='seasonal_custom'){const hd=y.seasonPrices&&y.seasonPrices.some(s=>s.day||s.week),hh=y.seasonPrices&&y.seasonPrices.some(s=>s.hourly4);let html=`<thead><tr><th>Период</th>${hh?'<th>4ч</th><th>6ч</th><th>8ч</th>':''}${hd?'<th>День/Нед.</th>':''}</tr></thead><tbody>`;(y.seasonPrices||[]).forEach(s=>{html+=`<tr><td style="font-weight:500">${s.label}</td>${hh?`<td class="tp">${s.hourly4||'—'}€</td><td class="tp">${s.hourly6||'—'}€</td><td class="tp">${s.hourly8||'—'}€</td>`:''}${hd?`<td class="tp">${(s.day||s.week||0).toLocaleString()}€</td>`:''}</tr>`;});html+='</tbody>';document.getElementById('tariffTable').innerHTML=html;return;}let html='<thead><tr><th>Месяц</th><th>Сезон</th><th>4ч</th><th>6ч</th><th>8ч</th><th>12ч</th><th>1 день</th><th>1 нед.</th></tr></thead><tbody>';MONTHS.forEach((m,mi)=>{const s=season(mi),mult=SMULT[s],dc={high:'dh',mid:'dm',low:'dl'}[s],hp=y.hourPrices||{};const cell=(v,b)=>v?`<td class="tp${b?' tb':''}">${Math.round(v*mult).toLocaleString()}€</td>`:'<td style="color:var(--text3)">—</td>';const day=y.dayRates&&y.dayRates[0]?Math.round(y.dayRates[0]*mult):null,wk=y.weekRates&&y.weekRates[0]?Math.round(y.weekRates[0]*mult):null;html+=`<tr><td style="font-weight:500">${m}</td><td><span class="sdot ${dc}"></span>${SLBL[s]}</td>${cell(hp["4"],s==='low')}${cell(hp["6"],s==='low')}${cell(hp["8"],s==='low')}${cell(hp["12"],s==='low')}<td class="tp${s==='low'?' tb':''}">${day?day.toLocaleString()+'€':'—'}</td><td class="tp${s==='low'?' tb':''}">${wk?wk.toLocaleString()+'€':'—'}</td></tr>`;});html+='</tbody>';document.getElementById('tariffTable').innerHTML=html;}
